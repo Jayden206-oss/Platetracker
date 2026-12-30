@@ -25,25 +25,15 @@ Product nutrition fetched from Open Food Facts is crowd-sourced and may be incom
 ## Backup Reminder
 Because everything is stored locally in your browser, **clearing site data, switching browsers, or losing your device will wipe your logs**. Export a JSON backup regularly using **Export JSON**.
 
-## Local Usage
-Because service workers and camera APIs require a secure origin (`https://` or `http://localhost`), serve the folder locally:
 
-```bash
-python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000` in your browser.
 
-## Free Deployment
 
-### Option 1: GitHub Pages ($0)
-1. Create a new public GitHub repository and upload all files from this folder (`index.html`, `manifest.json`, `sw.js`, `icon.svg`, `icon-192.png`, `icon-512.png`, `README.md`, `LICENSE`, `PRIVACY.md`).
-2. Go to **Settings → Pages**, set **Source** to **Deploy from a branch**, select **`main`** / **`/ (root)`**, and click **Save**. Your PWA will be live over HTTPS in ~1 minute.
 
-### Option 2: Cloudflare Pages ($0)
-1. Sign in to Cloudflare Dashboard → **Workers & Pages → Create → Pages**.
-2. Connect your GitHub repository (or use **Upload assets** to drag and drop this folder directly).
-3. Leave build command empty, set output directory to `/`, and click **Deploy**.
+
+
+
 
 ## License
 Released under the [MIT License](./LICENSE).
