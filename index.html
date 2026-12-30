@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<!--
+  PlateTracker — Privacy-First Camera Meal Tracker
+  MIT License
+
+  Copyright (c) 2026 PlateTracker Contributors
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="PlateTracker is a free, open-source, privacy-first camera meal tracker that keeps your meals and photos stored locally in your browser." />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PlateTracker" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PlateTracker — Privacy-First Meal Tracker" />
+  <meta property="og:description" content="Free, open-source, offline-ready camera meal tracker. Photos and logs stay strictly on your device with optional Open Food Facts barcode lookups." />
+  <meta property="og:image" content="./icon-512.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>PlateTracker — Privacy-First Meal Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f5;
+      --border: #e2e6ec;
+      --text: #111827;
+      --text-muted: #5c6574;
+      --text-subtle: #8892a2;
+      --accent: #0f9f72;
+      --accent-hover: #0b845e;
+      --accent-soft: #e6f7f1;
+      --accent-text: #065f46;
+      --protein: #2563eb;
+      --protein-soft: #dbeafe;
+      --carbs: #d97706;
+      --carbs-soft: #fef3c7;
+      --fat: #db2777;
+      --fat-soft: #fce7f3;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+      --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+      --max-w: 720px;
+      color-scheme: light;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0c0f14;
+      --surface: #151a22;
+      --surface-alt: #1d2430;
+      --border: #283141;
+      --text: #f3f6fa;
+      --text-muted: #9aa5b5;
+      --text-subtle: #6e7a8c;
+      --accent: #10b981;
+      --accent-hover: #34d399;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-text: #6ee7b7;
+      --protein: #60a5fa;
+      --protein-soft: rgba(96, 165, 250, 0.16);
+      --carbs: #fbbf24;
+      --carbs-soft: rgba(251, 191, 36, 0.16);
+      --fat: #f472b6;
+      --fat-soft: rgba(244, 114, 182, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .app-shell {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 16px 104px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      margin: 0 -16px 18px;
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-weight: 750;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--danger);
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 10px;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+
+    .btn-lg {
+      min-height: 48px;
+      padding: 0 20px;
+      font-size: 15px;
+      border-radius: 12px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Date Bar */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .date-picker {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 600;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    /* Summary Card */
+    .summary-card {
+      margin-bottom: 18px;
+    }
+
+    .summary-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .calories-total {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .calories-num {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .calories-unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .meal-count-pill {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 12.5px;
+      font-weight: 650;
+    }
+
+    .macro-bar {
+      display: flex;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-alt);
+      overflow: hidden;
+      margin-bottom: 14px;
+      gap: 2px;
+    }
+
+    .macro-bar-seg {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .seg-protein { background: var(--protein); }
+    .seg-carbs { background: var(--carbs); }
+    .seg-fat { background: var(--fat); }
+
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .macro-tile {
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .macro-tile-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .macro-tile-val {
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .macro-tile-pct {
+      font-size: 11px;
+      color: var(--text-subtle);
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 20px 0 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .pill.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* Meal List */
+    .meal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .meal-card {
+      display: flex;
+      gap: 14px;
+      padding: 14px;
+      align-items: flex-start;
+      transition: border-color 0.15s;
+    }
+
+    .meal-card:hover {
+      border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+    }
+
+    .meal-thumb-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      padding: 0;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--text-subtle);
+    }
+
+    .meal-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .meal-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .meal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meal-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin: 0 0 3px;
+      word-break: break-word;
+    }
+
+    .meal-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .type-breakfast { background: var(--carbs-soft); color: var(--carbs); }
+    .type-lunch { background: var(--accent-soft); color: var(--accent-text); }
+    .type-dinner { background: var(--protein-soft); color: var(--protein); }
+    .type-snack { background: var(--fat-soft); color: var(--fat); }
+
+    .meal-nutrition {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .nut-chip {
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .nut-cal {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .meal-notes {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .meal-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      margin-bottom: 4px;
+    }
+
+    .empty-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .empty-desc {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      max-width: 340px;
+    }
+
+    /* Backup & Privacy Panel */
+    .data-panel {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .data-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .data-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-subtle);
+      padding-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent-text);
+      font-weight: 600;
+      font-size: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .privacy-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .privacy-list strong {
+      color: var(--text);
+    }
+
+    #html5QrReader {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    #html5QrReader video {
+      width: 100% !important;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    /* Floating Action Bar (mobile-first) */
+    .fab-wrap {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: calc(100% - 32px);
+      max-width: var(--max-w);
+      pointer-events: none;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .fab-btn {
+      pointer-events: auto;
+      height: 52px;
+      padding: 0 22px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.38);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(12, 15, 20, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 580px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px max(24px, env(safe-area-inset-bottom));
+      box-shadow: var(--shadow-md);
+      transform: translateY(18px);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0);
+    }
+
+    @media (min-width: 640px) {
+      .fab-wrap {
+        display: none;
+      }
+      .app-shell {
+        padding-bottom: 48px;
+      }
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+      .modal-sheet {
+        border-radius: 20px;
+        max-height: 88vh;
+        padding: 22px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 750;
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    /* Form Controls */
+    .form-section {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14.5px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    /* Meal Type Segmented Pills */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .type-option {
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .type-option.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Capture Box */
+    .capture-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .capture-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+      max-height: 260px;
+    }
+
+    .preview-wrap img,
+    .preview-wrap video {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-overlay-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .camera-live-controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Barcode Box */
+    .barcode-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .barcode-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .barcode-row .input {
+      background: var(--surface);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .barcode-status {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .barcode-status.ok { color: var(--accent-text); font-weight: 600; }
+    .barcode-status.err { color: var(--danger); font-weight: 600; }
+
+    .scanner-video-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      max-height: 220px;
+    }
+
+    .scanner-video-wrap video {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .scanner-reticle {
+      position: absolute;
+      inset: 22% 16%;
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    /* Image Viewer */
+    .lightbox-img {
+      width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #000;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 420px);
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--text);
+      color: var(--bg);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .toast.error {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .note-text {
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin: 4px 0 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 420px) {
+      .type-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .calories-num {
+        font-size: 30px;
+      }
+      .brand-sub {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8.5"></circle>
+              <circle cx="12" cy="12" r="4.5"></circle>
+              <path d="M12 3.5V1.5"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">PlateTracker</span>
+            <span class="brand-sub">Privacy-first • On-device meal log</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-icon" id="themeToggleBtn" aria-label="Toggle dark or light theme" title="Toggle theme">
+            <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="themeIconMoon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn btn-sm btn-primary" id="headerLogBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            Log Meal
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Date Navigation -->
+      <nav class="date-bar" aria-label="Select date">
+        <div class="date-nav">
+          <button type="button" class="btn btn-icon" id="prevDayBtn" aria-label="Previous day" title="Previous day">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+          </button>
+          <input type="date" id="datePicker" class="date-picker" aria-label="Filter meals by date" />
+          <button type="button" class="btn btn-icon" id="nextDayBtn" aria-label="Next day" title="Next day">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"></path>
+            </svg>
+          </button>
+        </div>
+        <button type="button" class="btn btn-sm" id="todayBtn">Today</button>
+      </nav>
+
+      <!-- Daily Summary Card -->
+      <section class="card summary-card" aria-label="Daily nutrition summary">
+        <div class="summary-top">
+          <div>
+            <div class="summary-label" id="summaryDateLabel">Today's Total</div>
+            <div class="calories-total">
+              <span class="calories-num" id="totalCalories">0</span>
+              <span class="calories-unit">kcal</span>
+            </div>
+          </div>
+          <span class="meal-count-pill" id="mealCountPill">0 meals</span>
+        </div>
+
+        <div class="macro-bar" role="img" aria-label="Macro calorie split bar">
+          <div class="macro-bar-seg seg-protein" id="barProtein" style="width: 0%"></div>
+          <div class="macro-bar-seg seg-carbs" id="barCarbs" style="width: 0%"></div>
+          <div class="macro-bar-seg seg-fat" id="barFat" style="width: 0%"></div>
+        </div>
+
+        <div class="macro-grid">
+          <div class="macro-tile">
+            <div class="macro-tile-head"><span class="dot" style="background: var(--protein)"></span>Protein</div>
+            <div class="macro-tile-val"><span id="totalProtein">0</span>g</div>
+            <div class="macro-tile-pct" id="pctProtein">0% cal</div>
+          </div>
+          <div class="macro-tile">
+            <div class="macro-tile-head"><span class="dot" style="background: var(--carbs)"></span>Carbs</div>
+            <div class="macro-tile-val"><span id="totalCarbs">0</span>g</div>
+            <div class="macro-tile-pct" id="pctCarbs">0% cal</div>
+          </div>
+          <div class="macro-tile">
+            <div class="macro-tile-head"><span class="dot" style="background: var(--fat)"></span>Fat</div>
+            <div class="macro-tile-val"><span id="totalFat">0</span>g</div>
+            <div class="macro-tile-pct" id="pctFat">0% cal</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Logged Meals Header & Type Filter -->
+      <div class="section-header">
+        <h1 class="section-title">Logged Meals</h1>
+        <div class="filter-pills" id="typeFilterPills" role="tablist" aria-label="Filter by meal type">
+          <button type="button" class="pill active" data-filter="All">All</button>
+          <button type="button" class="pill" data-filter="Breakfast">Breakfast</button>
+          <button type="button" class="pill" data-filter="Lunch">Lunch</button>
+          <button type="button" class="pill" data-filter="Dinner">Dinner</button>
+          <button type="button" class="pill" data-filter="Snack">Snack</button>
+        </div>
+      </div>
+
+      <!-- Meals Container -->
+      <section class="meal-list" id="mealList" aria-live="polite"></section>
+
+      <!-- Backup & Privacy Controls -->
+      <section class="card data-panel" aria-label="Data backup and privacy">
+        <div class="data-row">
+          <div>
+            <strong style="font-size: 14px;">Backup &amp; Transfer</strong>
+            <div class="privacy-badge">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span id="storageBadge">Checking local storage…</span>
+            </div>
+          </div>
+          <div class="data-btns">
+            <button type="button" class="btn btn-sm" id="exportJsonBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Export JSON
+            </button>
+            <button type="button" class="btn btn-sm" id="importJsonBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              Import JSON
+            </button>
+            <input type="file" id="importFileInput" accept="application/json,.json" class="sr-only" />
+            <button type="button" class="btn btn-sm btn-danger-ghost" id="clearAllBtn">Clear All</button>
+          </div>
+        </div>
+        <p class="note-text">
+          All meals and photos stay on this device. No accounts, no tracking, and no servers—except when you explicitly look up a barcode via the public Open Food Facts API.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>PlateTracker • Open-source PWA (MIT License) • Zero servers or tracking</div>
+      <div>
+        Photos &amp; logs stay on this device — export JSON backups regularly.
+        <button type="button" class="link-btn" id="openPrivacyBtn">Privacy &amp; Disclaimer</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating Quick Add Button -->
+  <div class="fab-wrap">
+    <button type="button" class="btn btn-primary fab-btn" id="fabLogBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+        <circle cx="12" cy="13" r="4"></circle>
+      </svg>
+      Log Meal
+    </button>
+  </div>
+
+  <!-- Meal Logging / Edit Modal -->
+  <div class="modal-backdrop" id="mealModal" role="dialog" aria-modal="true" aria-labelledby="mealModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="mealModalTitle">Log a Meal</h2>
+        <button type="button" class="btn btn-icon btn-sm" id="closeMealModalBtn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="mealForm" novalidate>
+        <input type="hidden" id="editMealId" value="" />
+
+        <!-- Photo Capture -->
+        <div class="form-section">
+          <span class="form-label">Meal Photo (optional, resized locally)</span>
+          <div class="capture-box">
+            <div class="capture-actions">
+              <label class="btn btn-sm" for="photoFileInput" style="cursor: pointer;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                Take / Upload Photo
+              </label>
+              <input type="file" id="photoFileInput" accept="image/*" capture="environment" class="sr-only" />
+              <button type="button" class="btn btn-sm" id="startCameraBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 7l-7 5 7 5V7z"></path>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+                Live Camera
+              </button>
+            </div>
+
+            <div id="liveCameraWrap" class="hidden">
+              <div class="preview-wrap">
+                <video id="cameraVideo" autoplay playsinline muted></video>
+              </div>
+              <div class="camera-live-controls" style="margin-top: 8px;">
+                <button type="button" class="btn btn-sm btn-primary" id="snapPhotoBtn">Snap Photo</button>
+                <button type="button" class="btn btn-sm" id="stopCameraBtn">Cancel</button>
+              </div>
+            </div>
+
+            <div id="photoPreviewWrap" class="preview-wrap hidden">
+              <img id="photoPreviewImg" alt="Meal photo preview" />
+              <button type="button" class="preview-overlay-btn" id="removePhotoBtn">Remove</button>
+            </div>
+
+            <p class="note-text" id="cameraStatusNote">
+              Use your device camera or choose a photo. Photos are compressed before saving locally.
+            </p>
+          </div>
+        </div>
+
+        <!-- Barcode Lookup (Open Food Facts) -->
+        <div class="form-section">
+          <span class="form-label">Barcode Lookup (Open Food Facts)</span>
+          <div class="barcode-box">
+            <div class="barcode-row">
+              <input type="text" id="barcodeInput" class="input" inputmode="numeric" placeholder="Type or paste barcode (e.g. UPC/EAN)" aria-label="Product barcode" />
+              <button type="button" class="btn btn-sm btn-primary" id="lookupBarcodeBtn">Look Up</button>
+              <button type="button" class="btn btn-sm" id="scanBarcodeBtn" title="Scan barcode with camera">Scan</button>
+            </div>
+            <div id="barcodeScannerWrap" class="hidden">
+              <div id="nativeScannerWrap" class="scanner-video-wrap hidden">
+                <video id="scannerVideo" autoplay playsinline muted></video>
+                <div class="scanner-reticle" aria-hidden="true"></div>
+              </div>
+              <div id="html5QrReader" class="hidden"></div>
+              <div style="margin-top: 8px; text-align: center;">
+                <button type="button" class="btn btn-sm" id="stopScannerBtn">Stop Scanner</button>
+              </div>
+            </div>
+            <div class="barcode-status" id="barcodeStatus">
+              Paste a barcode to auto-fill nutrition from Open Food Facts (per 100g by default when available).
+            </div>
+          </div>
+        </div>
+
+        <!-- Meal Details -->
+        <div class="form-section">
+          <label class="form-label" for="mealNameInput">Meal Name *</label>
+          <input type="text" id="mealNameInput" class="input" placeholder="e.g. Greek yogurt bowl with berries" required maxlength="120" />
+        </div>
+
+        <div class="form-section">
+          <span class="form-label">Meal Type</span>
+          <div class="type-grid" id="mealTypeGrid" role="radiogroup" aria-label="Meal type">
+            <button type="button" class="type-option" data-type="Breakfast">Breakfast</button>
+            <button type="button" class="type-option active" data-type="Lunch">Lunch</button>
+            <button type="button" class="type-option" data-type="Dinner">Dinner</button>
+            <button type="button" class="type-option" data-type="Snack">Snack</button>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <label class="form-label" for="mealTimeInput">Date &amp; Time</label>
+          <input type="datetime-local" id="mealTimeInput" class="input" required />
+        </div>
+
+        <div class="form-section">
+          <span class="form-label">Nutrition (optional)</span>
+          <div class="grid-4">
+            <div>
+              <label class="note-text" for="calInput" style="display:block;margin:0 0 4px;">Calories (kcal)</label>
+              <input type="number" id="calInput" class="input" min="0" max="20000" step="1" placeholder="0" inputmode="numeric" />
+            </div>
+            <div>
+              <label class="note-text" for="proteinInput" style="display:block;margin:0 0 4px;">Protein (g)</label>
+              <input type="number" id="proteinInput" class="input" min="0" max="1000" step="0.1" placeholder="0" inputmode="decimal" />
+            </div>
+            <div>
+              <label class="note-text" for="carbsInput" style="display:block;margin:0 0 4px;">Carbs (g)</label>
+              <input type="number" id="carbsInput" class="input" min="0" max="2000" step="0.1" placeholder="0" inputmode="decimal" />
+            </div>
+            <div>
+              <label class="note-text" for="fatInput" style="display:block;margin:0 0 4px;">Fat (g)</label>
+              <input type="number" id="fatInput" class="input" min="0" max="1000" step="0.1" placeholder="0" inputmode="decimal" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <label class="form-label" for="notesInput">Notes (optional)</label>
+          <textarea id="notesInput" class="textarea" placeholder="Ingredients, portion size, how you felt…" maxlength="600"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn" id="cancelMealBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveMealBtn">Save Meal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Replaces native confirm) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-sheet" style="max-width: 420px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmTitle">Confirm Action</h2>
+      </div>
+      <p id="confirmMessage" style="margin: 0; font-size: 14px; color: var(--text-muted);"></p>
+      <div class="modal-footer" id="confirmFooter">
+        <button type="button" class="btn" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Mode Modal -->
+  <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="modal-sheet" style="max-width: 440px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="importTitle">Import Meal Backup</h2>
+      </div>
+      <p id="importSummary" style="margin: 0; font-size: 14px; color: var(--text-muted);"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="importCancelBtn">Cancel</button>
+        <button type="button" class="btn" id="importMergeBtn">Merge</button>
+        <button type="button" class="btn btn-danger" id="importReplaceBtn">Replace All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div class="modal-backdrop" id="photoModal" role="dialog" aria-modal="true" aria-label="Meal photo preview">
+    <div class="modal-sheet" style="max-width: 620px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="photoModalTitle">Meal Photo</h2>
+        <button type="button" class="btn btn-icon btn-sm" id="closePhotoModalBtn" aria-label="Close photo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <img id="lightboxImg" class="lightbox-img" alt="Full meal photo" />
+    </div>
+  </div>
+
+  <!-- Privacy & Disclaimer Modal -->
+  <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal-sheet" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="privacyModalTitle">Privacy &amp; Disclaimer</h2>
+        <button type="button" class="btn btn-icon btn-sm" id="closePrivacyModalBtn" aria-label="Close privacy note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <ul class="privacy-list">
+        <li><strong>On-device storage only:</strong> Meal entries, notes, and compressed photos stay strictly inside this browser (IndexedDB, with automatic <code>localStorage</code> fallback). There is no backend, account, or tracking.</li>
+        <li><strong>Open Food Facts barcode lookup:</strong> When you look up or scan a barcode, only the barcode digits are sent directly to <code>world.openfoodfacts.org</code>. On browsers without native barcode detection, clicking <em>Scan</em> loads the open-source <code>html5-qrcode</code> library from jsDelivr for local decoding.</li>
+        <li><strong>Editable, crowd-sourced nutrition:</strong> Open Food Facts data is community-maintained and may be incomplete or listed per 100g. Always verify labels and edit values as needed. PlateTracker is not medical or dietary advice.</li>
+        <li><strong>Export JSON backups:</strong> Clearing your browser data or switching devices permanently wipes local logs. Use <em>Export JSON</em> regularly to keep a portable backup.</li>
+      </ul>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" id="privacyDoneBtn">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* -------------------- Constants & State -------------------- */
+      const DB_NAME = "platetracker_db_v1";
+      const DB_VERSION = 1;
+      const STORE_NAME = "meals";
+      const LS_KEY = "platetracker_meals_v1";
+      const THEME_KEY = "platetracker_theme";
+      const MAX_PHOTO_DIM = 900;
+      const PHOTO_QUALITY = 0.78;
+
+      let storageMode = "memory"; // "indexeddb" | "localstorage" | "memory"
+      let idb = null;
+      let meals = [];
+      let selectedDate = toLocalDateInput(new Date());
+      let activeTypeFilter = "All";
+      let draftMealType = "Lunch";
+      let draftPhotoDataUrl = null;
+      let cameraStream = null;
+      let scannerStream = null;
+      let scannerInterval = null;
+      let html5QrInstance = null;
+      let html5QrScriptPromise = null;
+      const HTML5_QR_CDN = "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.9/html5-qrcode.min.js";
+      let pendingImportMeals = null;
+      let confirmCallback = null;
+
+      /* -------------------- DOM Helpers -------------------- */
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(message, isError = false) {
+        const container = $("toastContainer");
+        const el = document.createElement("div");
+        el.className = "toast" + (isError ? " error" : "");
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.remove();
+        }, 3200);
+      }
+
+      function uid() {
+        if (typeof crypto !== "undefined" && crypto.randomUUID) {
+          return crypto.randomUUID();
+        }
+        return "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function toLocalDateInput(date) {
+        return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+      }
+
+      function toLocalDateTimeInput(date) {
+        return `${toLocalDateInput(date)}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+      }
+
+      function shiftDateString(dateStr, deltaDays) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + deltaDays);
+        return toLocalDateInput(dt);
+      }
+
+      function formatDisplayDate(dateStr) {
+        const todayStr = toLocalDateInput(new Date());
+        if (dateStr === todayStr) return "Today's Total";
+        const yestStr = shiftDateString(todayStr, -1);
+        if (dateStr === yestStr) return "Yesterday's Total";
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      }
+
+      function formatTime(isoOrLocal) {
+        const dt = new Date(isoOrLocal);
+        if (Number.isNaN(dt.getTime())) return "";
+        return dt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      }
+
+      function numOrNull(val) {
+        if (val === "" || val === null || val === undefined) return null;
+        const n = Number(val);
+        return Number.isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : null;
+      }
+
+      function roundDisplay(n) {
+        if (!Number.isFinite(n)) return "0";
+        return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, "");
+      }
+
+      /* -------------------- Theme -------------------- */
+      function initTheme() {
+        let saved = null;
+        try {
+          saved = localStorage.getItem(THEME_KEY);
+        } catch (_) {}
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
+        applyTheme(theme);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        $("themeIconSun").classList.toggle("hidden", theme === "dark");
+        $("themeIconMoon").classList.toggle("hidden", theme !== "dark");
+        try {
+          localStorage.setItem(THEME_KEY, theme);
+        } catch (_) {}
+      }
+
+      /* -------------------- Storage Layer (IndexedDB -> localStorage -> memory) -------------------- */
+      function openIndexedDB() {
+        return new Promise((resolve, reject) => {
+          if (typeof indexedDB === "undefined") {
+            return reject(new Error("IndexedDB unavailable"));
+          }
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: "id" });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error("IndexedDB open failed"));
+          req.onblocked = () => reject(new Error("IndexedDB blocked"));
+        });
+      }
+
+      function idbGetAll() {
+        return new Promise((resolve, reject) => {
+          const tx = idb.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function idbPut(meal) {
+        return new Promise((resolve, reject) => {
+          const tx = idb.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).put(meal);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function idbDelete(id) {
+        return new Promise((resolve, reject) => {
+          const tx = idb.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function idbClear() {
+        return new Promise((resolve, reject) => {
+          const tx = idb.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function lsLoad() {
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function lsSaveAll(list) {
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(list));
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function initStorage() {
+        try {
+          idb = await openIndexedDB();
+          meals = await idbGetAll();
+          storageMode = "indexeddb";
+        } catch (_) {
+          idb = null;
+          try {
+            const testKey = "__pt_test__";
+            localStorage.setItem(testKey, "1");
+            localStorage.removeItem(testKey);
+            meals = lsLoad();
+            storageMode = "localstorage";
+          } catch (__) {
+            meals = [];
+            storageMode = "memory";
+          }
+        }
+        updateStorageBadge();
+        render();
+      }
+
+      function updateStorageBadge() {
+        const badge = $("storageBadge");
+        if (storageMode === "indexeddb") {
+          badge.textContent = "Stored locally • IndexedDB";
+        } else if (storageMode === "localstorage") {
+          badge.textContent = "Stored locally • localStorage fallback";
+        } else {
+          badge.textContent = "Session memory only (export JSON to save)";
+        }
+      }
+
+      async function saveMealRecord(meal) {
+        const idx = meals.findIndex((m) => m.id === meal.id);
+        if (idx >= 0) {
+          meals[idx] = meal;
+        } else {
+          meals.push(meal);
+        }
+        if (storageMode === "indexeddb") {
+          try {
+            await idbPut(meal);
+          } catch (_) {
+            storageMode = lsSaveAll(meals) ? "localstorage" : "memory";
+            updateStorageBadge();
+            showToast("Switched storage fallback to keep your meal.", true);
+          }
+        } else if (storageMode === "localstorage") {
+          if (!lsSaveAll(meals)) {
+            showToast("Browser storage is full. Export JSON or remove large photos.", true);
+          }
+        }
+      }
+
+      async function deleteMealRecord(id) {
+        meals = meals.filter((m) => m.id !== id);
+        if (storageMode === "indexeddb") {
+          try {
+            await idbDelete(id);
+          } catch (_) {
+            lsSaveAll(meals);
+          }
+        } else if (storageMode === "localstorage") {
+          lsSaveAll(meals);
+        }
+      }
+
+      async function replaceAllMealRecords(newMeals) {
+        meals = newMeals;
+        if (storageMode === "indexeddb") {
+          try {
+            await idbClear();
+            for (const m of newMeals) {
+              await idbPut(m);
+            }
+          } catch (_) {
+            storageMode = lsSaveAll(meals) ? "localstorage" : "memory";
+            updateStorageBadge();
+          }
+        } else if (storageMode === "localstorage") {
+          if (!lsSaveAll(meals)) {
+            showToast("Storage limit reached while saving imported meals.", true);
+          }
+        }
+      }
+
+      /* -------------------- Image Compression -------------------- */
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Failed to read image"));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Invalid image file"));
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              let { width, height } = img;
+              if (width > MAX_PHOTO_DIM || height > MAX_PHOTO_DIM) {
+                const ratio = Math.min(MAX_PHOTO_DIM / width, MAX_PHOTO_DIM / height);
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+              }
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL("image/jpeg", PHOTO_QUALITY));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function compressVideoFrame(video) {
+        const canvas = document.createElement("canvas");
+        let width = video.videoWidth || 640;
+        let height = video.videoHeight || 480;
+        if (width > MAX_PHOTO_DIM || height > MAX_PHOTO_DIM) {
+          const ratio = Math.min(MAX_PHOTO_DIM / width, MAX_PHOTO_DIM / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(video, 0, 0, width, height);
+        return canvas.toDataURL("image/jpeg", PHOTO_QUALITY);
+      }
+
+      /* -------------------- Camera Preview -------------------- */
+      async function startLiveCamera() {
+        stopBarcodeScanner();
+        const note = $("cameraStatusNote");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          note.textContent = "Live camera preview is not supported in this browser. Use Take / Upload Photo instead.";
+          showToast("Live camera unavailable — use Take / Upload Photo.", true);
+          return;
+        }
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+          });
+          const video = $("cameraVideo");
+          video.srcObject = cameraStream;
+          await video.play();
+          $("liveCameraWrap").classList.remove("hidden");
+          $("photoPreviewWrap").classList.add("hidden");
+          note.textContent = "Camera ready. Tap Snap Photo to capture your meal.";
+        } catch (err) {
+          note.textContent = "Could not access live camera (permission denied or blocked in this preview). Use Take / Upload Photo instead.";
+          showToast("Camera access unavailable — try Take / Upload Photo.", true);
+        }
+      }
+
+      function stopLiveCamera() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((t) => t.stop());
+          cameraStream = null;
+        }
+        const video = $("cameraVideo");
+        video.srcObject = null;
+        $("liveCameraWrap").classList.add("hidden");
+      }
+
+      function setDraftPhoto(dataUrl) {
+        draftPhotoDataUrl = dataUrl;
+        if (dataUrl) {
+          $("photoPreviewImg").src = dataUrl;
+          $("photoPreviewWrap").classList.remove("hidden");
+        } else {
+          $("photoPreviewImg").removeAttribute("src");
+          $("photoPreviewWrap").classList.add("hidden");
+          $("photoFileInput").value = "";
+        }
+      }
+
+      /* -------------------- Barcode Lookup & Scanner -------------------- */
+      async function lookupBarcode(rawCode) {
+        const barcode = String(rawCode || "").replace(/\D+/g, "").trim();
+        const statusEl = $("barcodeStatus");
+        if (!barcode || barcode.length < 6) {
+          statusEl.className = "barcode-status err";
+          statusEl.textContent = "Enter at least 6 numeric digits for a UPC/EAN barcode.";
+          return;
+        }
+
+        const btn = $("lookupBarcodeBtn");
+        btn.disabled = true;
+        btn.textContent = "Searching…";
+        statusEl.className = "barcode-status";
+        statusEl.textContent = `Looking up ${barcode} on Open Food Facts…`;
+
+        try {
+          const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(barcode)}.json`);
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          if (data.status !== 1 || !data.product) {
+            statusEl.className = "barcode-status err";
+            statusEl.textContent = `Product ${barcode} not found on Open Food Facts. You can fill in the meal manually.`;
+            return;
+          }
+          const p = data.product;
+          const n = p.nutriments || {};
+          const nameParts = [p.product_name, p.brands].filter(Boolean);
+          const name = nameParts.length ? nameParts.join(" — ") : `Barcode ${barcode}`;
+
+          const pick = (servingKey, per100Key) => {
+            if (Number.isFinite(Number(n[servingKey])) && n[servingKey] !== "") return { val: Number(n[servingKey]), unit: "serving" };
+            if (Number.isFinite(Number(n[per100Key])) && n[per100Key] !== "") return { val: Number(n[per100Key]), unit: "100g" };
+            return null;
+          };
+
+          const cal = pick("energy-kcal_serving", "energy-kcal_100g") ||
+            (Number.isFinite(Number(n["energy_100g"])) ? { val: Math.round(Number(n["energy_100g"]) / 4.184), unit: "100g" } : null);
+          const prot = pick("proteins_serving", "proteins_100g");
+          const carbs = pick("carbohydrates_serving", "carbohydrates_100g");
+          const fat = pick("fat_serving", "fat_100g");
+
+          $("mealNameInput").value = name.slice(0, 120);
+          if (cal) $("calInput").value = Math.round(cal.val);
+          if (prot) $("proteinInput").value = Math.round(prot.val * 10) / 10;
+          if (carbs) $("carbsInput").value = Math.round(carbs.val * 10) / 10;
+          if (fat) $("fatInput").value = Math.round(fat.val * 10) / 10;
+
+          const servingNote = p.serving_size ? ` (serving: ${p.serving_size})` : "";
+          const basis = (cal && cal.unit === "serving") ? "per serving" : "per 100g";
+          statusEl.className = "barcode-status ok";
+          statusEl.textContent = `Found: ${name}${servingNote}. Auto-filled ${basis} values — adjust portion as needed.`;
+          showToast("Nutrition loaded from Open Food Facts");
+        } catch (err) {
+          statusEl.className = "barcode-status err";
+          statusEl.textContent = "Couldn't reach Open Food Facts (offline or network blocked). Enter details manually.";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Look Up";
+        }
+      }
+
+      function loadHtml5QrScript() {
+        if (window.Html5Qrcode) return Promise.resolve();
+        if (html5QrScriptPromise) return html5QrScriptPromise;
+        html5QrScriptPromise = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = HTML5_QR_CDN;
+          script.async = true;
+          const timer = setTimeout(() => {
+            html5QrScriptPromise = null;
+            reject(new Error("Timed out loading scanner library"));
+          }, 10000);
+          script.onload = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+          script.onerror = () => {
+            clearTimeout(timer);
+            html5QrScriptPromise = null;
+            reject(new Error("Failed to load scanner library"));
+          };
+          document.head.appendChild(script);
+        });
+        return html5QrScriptPromise;
+      }
+
+      async function startBarcodeScanner() {
+        stopLiveCamera();
+        stopBarcodeScanner();
+        const statusEl = $("barcodeStatus");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          statusEl.className = "barcode-status err";
+          statusEl.textContent = "Camera access is unavailable in this browser or preview. Type or paste the barcode digits above.";
+          return;
+        }
+
+        // Path 1: Fast native BarcodeDetector (Chrome/Edge/Android)
+        if ("BarcodeDetector" in window) {
+          try {
+            const detector = new window.BarcodeDetector({
+              formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"]
+            });
+            scannerStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: "environment" } },
+              audio: false
+            });
+            const video = $("scannerVideo");
+            video.srcObject = scannerStream;
+            await video.play();
+            $("nativeScannerWrap").classList.remove("hidden");
+            $("html5QrReader").classList.add("hidden");
+            $("barcodeScannerWrap").classList.remove("hidden");
+            statusEl.className = "barcode-status";
+            statusEl.textContent = "Point the camera at a product barcode… (native scanner)";
+
+            clearInterval(scannerInterval);
+            scannerInterval = setInterval(async () => {
+              try {
+                const codes = await detector.detect(video);
+                if (codes && codes.length > 0 && codes[0].rawValue) {
+                  const code = codes[0].rawValue;
+                  stopBarcodeScanner();
+                  $("barcodeInput").value = code;
+                  await lookupBarcode(code);
+                }
+              } catch (_) {
+                // ignore transient decode frames
+              }
+            }, 350);
+            return;
+          } catch (_) {
+            stopBarcodeScanner();
+            // Fall through to html5-qrcode fallback
+          }
+        }
+
+        // Path 2: Cross-browser fallback via html5-qrcode (iOS Safari, Firefox, etc.)
+        statusEl.className = "barcode-status";
+        statusEl.textContent = "Loading cross-browser barcode scanner (html5-qrcode)…";
+        try {
+          await loadHtml5QrScript();
+          if (!window.Html5Qrcode) {
+            throw new Error("Scanner unavailable");
+          }
+          $("nativeScannerWrap").classList.add("hidden");
+          $("html5QrReader").classList.remove("hidden");
+          $("barcodeScannerWrap").classList.remove("hidden");
+          html5QrInstance = new window.Html5Qrcode("html5QrReader");
+          const formats = window.Html5QrcodeSupportedFormats
+            ? [
+                window.Html5QrcodeSupportedFormats.EAN_13,
+                window.Html5QrcodeSupportedFormats.EAN_8,
+                window.Html5QrcodeSupportedFormats.UPC_A,
+                window.Html5QrcodeSupportedFormats.UPC_E,
+                window.Html5QrcodeSupportedFormats.CODE_128
+              ]
+            : undefined;
+          await html5QrInstance.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 240, height: 130 }, formatsToSupport: formats },
+            async (decodedText) => {
+              const code = String(decodedText || "").trim();
+              if (!code) return;
+              stopBarcodeScanner();
+              $("barcodeInput").value = code;
+              await lookupBarcode(code);
+            },
+            () => {}
+          );
+          statusEl.className = "barcode-status";
+          statusEl.textContent = "Point the camera at a product barcode… (on-device html5-qrcode)";
+        } catch (err) {
+          stopBarcodeScanner();
+          statusEl.className = "barcode-status err";
+          statusEl.textContent = "Live scanner couldn't start (offline, camera blocked, or CDN unavailable). Type or paste the barcode digits above.";
+        }
+      }
+
+      function stopBarcodeScanner() {
+        if (scannerInterval) {
+          clearInterval(scannerInterval);
+          scannerInterval = null;
+        }
+        if (scannerStream) {
+          scannerStream.getTracks().forEach((t) => t.stop());
+          scannerStream = null;
+        }
+        if (html5QrInstance) {
+          const inst = html5QrInstance;
+          html5QrInstance = null;
+          try {
+            const stopResult = inst.stop();
+            if (stopResult && typeof stopResult.then === "function") {
+              stopResult.then(() => inst.clear()).catch(() => {});
+            } else {
+              inst.clear();
+            }
+          } catch (_) {
+            // ignore cleanup errors
+          }
+        }
+        const video = $("scannerVideo");
+        if (video) video.srcObject = null;
+        const nativeWrap = $("nativeScannerWrap");
+        if (nativeWrap) nativeWrap.classList.add("hidden");
+        const qrWrap = $("html5QrReader");
+        if (qrWrap) qrWrap.classList.add("hidden");
+        $("barcodeScannerWrap").classList.add("hidden");
+      }
+
+      /* -------------------- Rendering -------------------- */
+      function getMealsForDate(dateStr) {
+        return meals
+          .filter((m) => (m.timestamp || "").slice(0, 10) === dateStr)
+          .sort((a, b) => (a.timestamp || "").localeCompare(b.timestamp || ""));
+      }
+
+      function render() {
+        $("datePicker").value = selectedDate;
+        $("summaryDateLabel").textContent = formatDisplayDate(selectedDate);
+
+        const dayMeals = getMealsForDate(selectedDate);
+
+        let sumCal = 0;
+        let sumP = 0;
+        let sumC = 0;
+        let sumF = 0;
+        for (const m of dayMeals) {
+          sumCal += Number(m.calories) || 0;
+          sumP += Number(m.protein) || 0;
+          sumC += Number(m.carbs) || 0;
+          sumF += Number(m.fat) || 0;
+        }
+
+        $("totalCalories").textContent = roundDisplay(Math.round(sumCal));
+        $("totalProtein").textContent = roundDisplay(Math.round(sumP * 10) / 10);
+        $("totalCarbs").textContent = roundDisplay(Math.round(sumC * 10) / 10);
+        $("totalFat").textContent = roundDisplay(Math.round(sumF * 10) / 10);
+        $("mealCountPill").textContent = `${dayMeals.length} ${dayMeals.length === 1 ? "meal" : "meals"}`;
+
+        const macroCalP = sumP * 4;
+        const macroCalC = sumC * 4;
+        const macroCalF = sumF * 9;
+        const macroCalSum = macroCalP + macroCalC + macroCalF;
+
+        const pctP = macroCalSum > 0 ? Math.round((macroCalP / macroCalSum) * 100) : 0;
+        const pctC = macroCalSum > 0 ? Math.round((macroCalC / macroCalSum) * 100) : 0;
+        const pctF = macroCalSum > 0 ? Math.max(0, 100 - pctP - pctC) : 0;
+
+        $("barProtein").style.width = `${pctP}%`;
+        $("barCarbs").style.width = `${pctC}%`;
+        $("barFat").style.width = `${pctF}%`;
+        $("pctProtein").textContent = `${pctP}% cal`;
+        $("pctCarbs").textContent = `${pctC}% cal`;
+        $("pctFat").textContent = `${pctF}% cal`;
+
+        // Filter pills UI
+        document.querySelectorAll("#typeFilterPills .pill").forEach((pill) => {
+          pill.classList.toggle("active", pill.dataset.filter === activeTypeFilter);
+        });
+
+        const visible = activeTypeFilter === "All"
+          ? dayMeals
+          : dayMeals.filter((m) => m.type === activeTypeFilter);
+
+        const listEl = $("mealList");
+        if (visible.length === 0) {
+          const isFiltered = activeTypeFilter !== "All" && dayMeals.length > 0;
+          listEl.innerHTML = `
+            <div class="card empty-state">
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </div>
+              <h3 class="empty-title">${isFiltered ? `No ${escapeHtml(activeTypeFilter)} meals logged` : "No meals logged for this day"}</h3>
+              <p class="empty-desc">
+                ${isFiltered
+                  ? "Switch back to All to see other meals logged on this date, or add a new one."
+                  : "Snap a photo, scan a barcode, or enter your meal manually. Everything stays private on your device."}
+              </p>
+              <button type="button" class="btn btn-primary btn-sm" id="emptyLogBtn">+ Log First Meal</button>
+            </div>
+          `;
+          const emptyBtn = $("emptyLogBtn");
+          if (emptyBtn) {
+            emptyBtn.addEventListener("click", () => openMealModal());
+          }
+          return;
+        }
+
+        listEl.innerHTML = visible.map((meal) => {
+          const typeClass = `type-${String(meal.type || "Lunch").toLowerCase()}`;
+          const chips = [];
+          if (meal.calories !== null && meal.calories !== undefined && meal.calories !== "") {
+            chips.push(`<span class="nut-chip nut-cal">${escapeHtml(roundDisplay(Number(meal.calories)))} kcal</span>`);
+          }
+          if (meal.protein !== null && meal.protein !== undefined && meal.protein !== "") {
+            chips.push(`<span class="nut-chip">P ${escapeHtml(roundDisplay(Number(meal.protein)))}g</span>`);
+          }
+          if (meal.carbs !== null && meal.carbs !== undefined && meal.carbs !== "") {
+            chips.push(`<span class="nut-chip">C ${escapeHtml(roundDisplay(Number(meal.carbs)))}g</span>`);
+          }
+          if (meal.fat !== null && meal.fat !== undefined && meal.fat !== "") {
+            chips.push(`<span class="nut-chip">F ${escapeHtml(roundDisplay(Number(meal.fat)))}g</span>`);
+          }
+
+          const thumbHtml = meal.photo
+            ? `<button type="button" class="meal-thumb-btn" data-action="photo" data-id="${escapeHtml(meal.id)}" aria-label="View photo for ${escapeHtml(meal.name)}">
+                 <img src="${escapeHtml(meal.photo)}" alt="${escapeHtml(meal.name)}" />
+               </button>`
+            : `<div class="meal-thumb-btn" style="cursor:default;" aria-hidden="true">
+                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                   <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                   <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                   <line x1="6" y1="1" x2="6" y2="4"></line>
+                   <line x1="10" y1="1" x2="10" y2="4"></line>
+                   <line x1="14" y1="1" x2="14" y2="4"></line>
+                 </svg>
+               </div>`;
+
+          return `
+            <article class="card meal-card">
+              ${thumbHtml}
+              <div class="meal-body">
+                <div class="meal-head">
+                  <div>
+                    <h3 class="meal-name">${escapeHtml(meal.name)}</h3>
+                    <div class="meal-meta">
+                      <span class="type-badge ${typeClass}">${escapeHtml(meal.type || "Lunch")}</span>
+                      <span>${escapeHtml(formatTime(meal.timestamp))}</span>
+                    </div>
+                  </div>
+                  <div class="meal-actions">
+                    <button type="button" class="btn btn-icon btn-sm" style="border:none;background:transparent;" data-action="edit" data-id="${escapeHtml(meal.id)}" aria-label="Edit meal" title="Edit">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="btn btn-icon btn-sm btn-danger-ghost" data-action="delete" data-id="${escapeHtml(meal.id)}" aria-label="Delete meal" title="Delete">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6M14 11v6"></path>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                ${chips.length ? `<div class="meal-nutrition">${chips.join("")}</div>` : ""}
+                ${meal.notes ? `<p class="meal-notes">${escapeHtml(meal.notes)}</p>` : ""}
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      /* -------------------- Modal Controls -------------------- */
+      function setMealTypeUI(type) {
+        draftMealType = type;
+        document.querySelectorAll("#mealTypeGrid .type-option").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.type === type);
+        });
+      }
+
+      function guessDefaultMealType() {
+        const h = new Date().getHours();
+        if (h < 11) return "Breakfast";
+        if (h < 15) return "Lunch";
+        if (h < 21) return "Dinner";
+        return "Snack";
+      }
+
+      function openMealModal(mealToEdit = null) {
+        stopLiveCamera();
+        stopBarcodeScanner();
+        $("barcodeInput").value = "";
+        $("barcodeStatus").className = "barcode-status";
+        $("barcodeStatus").textContent = "Paste a barcode to auto-fill nutrition from Open Food Facts (per 100g by default when available).";
+        $("cameraStatusNote").textContent = "Use your device camera or choose a photo. Photos are compressed before saving locally.";
+
+        if (mealToEdit) {
+          $("mealModalTitle").textContent = "Edit Meal";
+          $("editMealId").value = mealToEdit.id;
+          $("mealNameInput").value = mealToEdit.name || "";
+          setMealTypeUI(mealToEdit.type || "Lunch");
+          $("mealTimeInput").value = (mealToEdit.timestamp || "").slice(0, 16);
+          $("calInput").value = mealToEdit.calories ?? "";
+          $("proteinInput").value = mealToEdit.protein ?? "";
+          $("carbsInput").value = mealToEdit.carbs ?? "";
+          $("fatInput").value = mealToEdit.fat ?? "";
+          $("notesInput").value = mealToEdit.notes || "";
+          setDraftPhoto(mealToEdit.photo || null);
+          $("saveMealBtn").textContent = "Update Meal";
+        } else {
+          $("mealModalTitle").textContent = "Log a Meal";
+          $("editMealId").value = "";
+          $("mealNameInput").value = "";
+          setMealTypeUI(guessDefaultMealType());
+          const now = new Date();
+          const defaultDt = selectedDate === toLocalDateInput(now)
+            ? toLocalDateTimeInput(now)
+            : `${selectedDate}T${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+          $("mealTimeInput").value = defaultDt;
+          $("calInput").value = "";
+          $("proteinInput").value = "";
+          $("carbsInput").value = "";
+          $("fatInput").value = "";
+          $("notesInput").value = "";
+          setDraftPhoto(null);
+          $("saveMealBtn").textContent = "Save Meal";
+        }
+
+        $("mealModal").classList.add("open");
+        setTimeout(() => $("mealNameInput").focus(), 120);
+      }
+
+      function closeMealModal() {
+        stopLiveCamera();
+        stopBarcodeScanner();
+        $("mealModal").classList.remove("open");
+      }
+
+      function openConfirm(title, message, okLabel, onConfirm) {
+        $("confirmTitle").textContent = title;
+        $("confirmMessage").textContent = message;
+        $("confirmOkBtn").textContent = okLabel || "Confirm";
+        confirmCallback = onConfirm;
+        $("confirmModal").classList.add("open");
+      }
+
+      function closeConfirm() {
+        $("confirmModal").classList.remove("open");
+        confirmCallback = null;
+      }
+
+      /* -------------------- Export / Import -------------------- */
+      function exportMealsJson() {
+        const payload = {
+          app: "PlateTracker",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          meals
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `platetracker-backup-${toLocalDateInput(new Date())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Exported ${meals.length} ${meals.length === 1 ? "meal" : "meals"} to JSON`);
+      }
+
+      function normalizeImportedMeal(raw) {
+        if (!raw || typeof raw !== "object" || typeof raw.name !== "string" || !raw.name.trim()) {
+          return null;
+        }
+        const validTypes = ["Breakfast", "Lunch", "Dinner", "Snack"];
+        return {
+          id: typeof raw.id === "string" && raw.id ? raw.id : uid(),
+          name: raw.name.trim().slice(0, 120),
+          type: validTypes.includes(raw.type) ? raw.type : "Lunch",
+          timestamp: typeof raw.timestamp === "string" && raw.timestamp.length >= 10
+            ? raw.timestamp
+            : toLocalDateTimeInput(new Date()),
+          calories: numOrNull(raw.calories),
+          protein: numOrNull(raw.protein),
+          carbs: numOrNull(raw.carbs),
+          fat: numOrNull(raw.fat),
+          notes: typeof raw.notes === "string" ? raw.notes.slice(0, 600) : "",
+          photo: typeof raw.photo === "string" && raw.photo.startsWith("data:image/") ? raw.photo : null
+        };
+      }
+
+      /* -------------------- Event Wiring -------------------- */
+      $("themeToggleBtn").addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme") || "light";
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+
+      $("headerLogBtn").addEventListener("click", () => openMealModal());
+      $("fabLogBtn").addEventListener("click", () => openMealModal());
+      $("closeMealModalBtn").addEventListener("click", closeMealModal);
+      $("cancelMealBtn").addEventListener("click", closeMealModal);
+
+      $("mealModal").addEventListener("click", (e) => {
+        if (e.target === $("mealModal")) closeMealModal();
+      });
+
+      $("photoModal").addEventListener("click", (e) => {
+        if (e.target === $("photoModal")) $("photoModal").classList.remove("open");
+      });
+      $("closePhotoModalBtn").addEventListener("click", () => $("photoModal").classList.remove("open"));
+
+      $("prevDayBtn").addEventListener("click", () => {
+        selectedDate = shiftDateString(selectedDate, -1);
+        render();
+      });
+      $("nextDayBtn").addEventListener("click", () => {
+        selectedDate = shiftDateString(selectedDate, 1);
+        render();
+      });
+      $("todayBtn").addEventListener("click", () => {
+        selectedDate = toLocalDateInput(new Date());
+        render();
+      });
+      $("datePicker").addEventListener("change", (e) => {
+        if (e.target.value) {
+          selectedDate = e.target.value;
+          render();
+        }
+      });
+
+      $("typeFilterPills").addEventListener("click", (e) => {
+        const btn = e.target.closest(".pill");
+        if (!btn) return;
+        activeTypeFilter = btn.dataset.filter;
+        render();
+      });
+
+      $("mealTypeGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest(".type-option");
+        if (!btn) return;
+        setMealTypeUI(btn.dataset.type);
+      });
+
+      // Photo capture
+      $("photoFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        stopLiveCamera();
+        try {
+          const dataUrl = await compressImageFile(file);
+          setDraftPhoto(dataUrl);
+          $("cameraStatusNote").textContent = "Photo attached and compressed for local storage.";
+        } catch (_) {
+          showToast("Could not process that image file.", true);
+        }
+      });
+
+      $("startCameraBtn").addEventListener("click", startLiveCamera);
+      $("stopCameraBtn").addEventListener("click", stopLiveCamera);
+      $("snapPhotoBtn").addEventListener("click", () => {
+        const video = $("cameraVideo");
+        if (!video.videoWidth) return;
+        const dataUrl = compressVideoFrame(video);
+        stopLiveCamera();
+        setDraftPhoto(dataUrl);
+        $("cameraStatusNote").textContent = "Photo captured and compressed for local storage.";
+      });
+      $("removePhotoBtn").addEventListener("click", () => setDraftPhoto(null));
+
+      // Barcode
+      $("lookupBarcodeBtn").addEventListener("click", () => lookupBarcode($("barcodeInput").value));
+      $("barcodeInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          lookupBarcode($("barcodeInput").value);
+        }
+      });
+      $("scanBarcodeBtn").addEventListener("click", startBarcodeScanner);
+      $("stopScannerBtn").addEventListener("click", stopBarcodeScanner);
+
+      // Save meal
+      $("mealForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = $("mealNameInput").value.trim();
+        if (!name) {
+          showToast("Please enter a meal name.", true);
+          $("mealNameInput").focus();
+          return;
+        }
+        const timestamp = $("mealTimeInput").value || toLocalDateTimeInput(new Date());
+        const editingId = $("editMealId").value;
+
+        const meal = {
+          id: editingId || uid(),
+          name: name.slice(0, 120),
+          type: draftMealType,
+          timestamp,
+          calories: numOrNull($("calInput").value),
+          protein: numOrNull($("proteinInput").value),
+          carbs: numOrNull($("carbsInput").value),
+          fat: numOrNull($("fatInput").value),
+          notes: $("notesInput").value.trim().slice(0, 600),
+          photo: draftPhotoDataUrl
+        };
+
+        await saveMealRecord(meal);
+        selectedDate = timestamp.slice(0, 10);
+        closeMealModal();
+        render();
+        showToast(editingId ? "Meal updated" : "Meal saved locally");
+      });
+
+      // Delegated meal card actions
+      $("mealList").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+        const meal = meals.find((m) => m.id === id);
+        if (!meal) return;
+
+        if (action === "photo" && meal.photo) {
+          $("photoModalTitle").textContent = meal.name;
+          $("lightboxImg").src = meal.photo;
+          $("photoModal").classList.add("open");
+        } else if (action === "edit") {
+          openMealModal(meal);
+        } else if (action === "delete") {
+          openConfirm(
+            "Delete Meal",
+            `Remove "${meal.name}" from your log? This cannot be undone unless you have a JSON backup.`,
+            "Delete",
+            async () => {
+              await deleteMealRecord(id);
+              render();
+              showToast("Meal deleted");
+            }
+          );
+        }
+      });
+
+      // Confirm modal
+      $("confirmCancelBtn").addEventListener("click", closeConfirm);
+      $("confirmModal").addEventListener("click", (e) => {
+        if (e.target === $("confirmModal")) closeConfirm();
+      });
+      $("confirmOkBtn").addEventListener("click", async () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (cb) await cb();
+      });
+
+      // Export / Import / Clear All
+      $("exportJsonBtn").addEventListener("click", exportMealsJson);
+      $("importJsonBtn").addEventListener("click", () => $("importFileInput").click());
+      $("importFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const rawList = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.meals) ? parsed.meals : null);
+            if (!rawList) {
+              throw new Error("Invalid backup format");
+            }
+            const normalized = rawList.map(normalizeImportedMeal).filter(Boolean);
+            pendingImportMeals = normalized;
+            $("importSummary").textContent = `Found ${normalized.length} valid ${normalized.length === 1 ? "meal" : "meals"} in "${file.name}". Would you like to merge them with your current log (${meals.length}) or replace everything?`;
+            $("importModal").classList.add("open");
+          } catch (_) {
+            showToast("That file isn't a valid PlateTracker JSON backup.", true);
+          } finally {
+            $("importFileInput").value = "";
+          }
+        };
+        reader.onerror = () => {
+          showToast("Failed to read the selected file.", true);
+          $("importFileInput").value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      $("importCancelBtn").addEventListener("click", () => {
+        pendingImportMeals = null;
+        $("importModal").classList.remove("open");
+      });
+      $("importModal").addEventListener("click", (e) => {
+        if (e.target === $("importModal")) {
+          pendingImportMeals = null;
+          $("importModal").classList.remove("open");
+        }
+      });
+
+      $("importMergeBtn").addEventListener("click", async () => {
+        if (!pendingImportMeals) return;
+        const map = new Map();
+        for (const m of meals) map.set(m.id, m);
+        for (const m of pendingImportMeals) map.set(m.id, m);
+        const merged = Array.from(map.values());
+        pendingImportMeals = null;
+        $("importModal").classList.remove("open");
+        await replaceAllMealRecords(merged);
+        render();
+        showToast(`Merged backup — ${merged.length} total meals`);
+      });
+
+      $("importReplaceBtn").addEventListener("click", async () => {
+        if (!pendingImportMeals) return;
+        const replaced = pendingImportMeals;
+        pendingImportMeals = null;
+        $("importModal").classList.remove("open");
+        await replaceAllMealRecords(replaced);
+        render();
+        showToast(`Imported ${replaced.length} ${replaced.length === 1 ? "meal" : "meals"}`);
+      });
+
+      $("clearAllBtn").addEventListener("click", () => {
+        if (meals.length === 0) {
+          showToast("Your log is already empty.");
+          return;
+        }
+        openConfirm(
+          "Clear All Meals",
+          `Delete all ${meals.length} logged meals and photos from this device? Export a JSON backup first if you want to keep them.`,
+          "Clear All",
+          async () => {
+            await replaceAllMealRecords([]);
+            render();
+            showToast("All local meals cleared");
+          }
+        );
+      });
+
+      // Privacy & Disclaimer modal
+      const closePrivacyModal = () => $("privacyModal").classList.remove("open");
+      $("openPrivacyBtn").addEventListener("click", () => $("privacyModal").classList.add("open"));
+      $("closePrivacyModalBtn").addEventListener("click", closePrivacyModal);
+      $("privacyDoneBtn").addEventListener("click", closePrivacyModal);
+      $("privacyModal").addEventListener("click", (e) => {
+        if (e.target === $("privacyModal")) closePrivacyModal();
+      });
+
+      // Escape key closes open modals
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if ($("privacyModal").classList.contains("open")) closePrivacyModal();
+          else if ($("photoModal").classList.contains("open")) $("photoModal").classList.remove("open");
+          else if ($("confirmModal").classList.contains("open")) closeConfirm();
+          else if ($("importModal").classList.contains("open")) {
+            pendingImportMeals = null;
+            $("importModal").classList.remove("open");
+          } else if ($("mealModal").classList.contains("open")) closeMealModal();
+        }
+      });
+
+      /* -------------------- PWA Service Worker -------------------- */
+      function registerServiceWorker() {
+        if (!("serviceWorker" in navigator)) return;
+        const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+        if (location.protocol !== "https:" && !isLocal) return;
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {
+            // Silently ignore in restricted preview environments
+          });
+        });
+      }
+
+      /* -------------------- Init -------------------- */
+      initTheme();
+      initStorage();
+      registerServiceWorker();
+    })();
+  </script>
+</body>
+</html>
